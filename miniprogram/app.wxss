@@ -1,0 +1,17 @@
+page { background-color: #f5f7fa; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; }
+.page { padding: 20rpx; }
+.card { background: #fff; border-radius: 16rpx; padding: 24rpx; margin-bottom: 20rpx; box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.04); }
+.card-title { font-size: 30rpx; font-weight: 600; color: #303133; margin-bottom: 16rpx; }
+.btn-primary { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; border: none; border-radius: 12rpx; font-size: 30rpx; padding: 20rpx 0; }
+.btn-primary::after { border: none; }
+.btn-success { background: #67c23a; color: #fff; border: none; border-radius: 12rpx; }
+.btn-warning { background: #e6a23c; color: #fff; border: none; border-radius: 12rpx; }
+.btn-danger { background: #f56c6c; color: #fff; border: none; border-radius: 12rpx; }
+.empty-text { text-align: center; padding: 80rpx 0; color: #c0c4cc; font-size: 28rpx; }
+.tag { display: inline-block; padding: 4rpx 16rpx; border-radius: 6rpx; font-size: 22rpx; margin-left: 12rpx; }
+.tag-free { background: #e8f5e9; color: #67c23a; }
+.tag-paid { background: #fff3e0; color: #e6a23c; }
+.tag-success { background: #e8f5e9; color: #67c23a; }
+.tag-danger { background: #fde2e2; color: #f56c6c; }
+.tag-info { background: #f0f2f5; color: #909399; }
+.divider { height: 1rpx; background: #f0f0f0; margin: 20rpx 0; }

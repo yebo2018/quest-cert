@@ -1,0 +1,20 @@
+<view class="page">
+  <view class="card" wx:for="{{exams}}" wx:key="id">
+    <view class="exam-header">
+      <text class="exam-title">{{item.title}}</text>
+      <text class="tag {{item.price > 0 ? 'tag-paid' : 'tag-free'}}">{{item.price > 0 ? '¥'+item.price : '免费'}}</text>
+    </view>
+    <view class="exam-meta">
+      <text>⏱ {{item.duration}}分钟</text>
+      <text style="margin-left:20rpx">📝 可考{{item.maxAttempts}}次</text>
+    </view>
+    <view class="exam-meta">
+      <text>📅 截止: {{item.endTime}}</text>
+    </view>
+    <view class="exam-actions">
+      <button wx:if="{{item.price > 0 && !item.purchased}}" class="btn-warning" size="mini" bindtap="handlePurchase" data-exam="{{item}}">购买 ¥{{item.price}}</button>
+      <button class="btn-primary" size="mini" bindtap="handleStart" data-exam="{{item}}" disabled="{{item.price > 0 && !item.purchased}}">进入考试</button>
+    </view>
+  </view>
+  <view class="empty-text" wx:if="{{exams.length === 0}}">暂无可参加的考试</view>
+</view>

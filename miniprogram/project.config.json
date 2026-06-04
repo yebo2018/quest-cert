@@ -1,0 +1,14 @@
+{
+  "description": "Quest-Cert 认证考试小程序",
+  "packOptions": { "ignore": [] },
+  "setting": {
+    "urlCheck": false,
+    "es6": true,
+    "enhance": true,
+    "compileHotReLoad": true
+  },
+  "compileType": "miniprogram",
+  "appid": "",
+  "projectname": "quest-cert-mini",
+  "condition": {}
+}

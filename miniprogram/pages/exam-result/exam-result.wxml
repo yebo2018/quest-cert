@@ -1,0 +1,43 @@
+<view class="page">
+  <!-- 分数卡 -->
+  <view class="score-card">
+    <view class="score-main">
+      <text class="score-value">{{result.totalScore}}</text>
+      <text class="score-total">/{{result.paperTotalScore}}分</text>
+    </view>
+    <view class="score-detail">
+      <view class="score-item">
+        <text class="label">客观题</text>
+        <text class="value">{{result.objectiveScore}}分</text>
+      </view>
+      <view class="score-item">
+        <text class="label">主观题</text>
+        <text class="value">{{result.subjectiveScore || 0}}分</text>
+      </view>
+      <view class="score-item">
+        <text class="label">状态</text>
+        <text class="value">{{result.status === 2 ? '已评分' : '待阅卷'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 答题详情 -->
+  <view class="card" wx:for="{{result.answers}}" wx:key="questionId">
+    <view class="q-header">
+      <text class="q-index">{{index + 1}}</text>
+      <text class="tag {{item.isCorrect === 1 ? 'tag-success' : item.isCorrect === 0 ? 'tag-danger' : 'tag-info'}}">
+        {{item.isCorrect === 1 ? '✓正确' : item.isCorrect === 0 ? '✗错误' : '待评'}} {{item.score}}/{{item.maxScore}}
+      </text>
+    </view>
+    <view class="q-content">{{item.content}}</view>
+    <view class="q-options" wx:if="{{item.options && item.options.length > 0}}">
+      <view wx:for="{{item.options}}" wx:for-item="opt" wx:key="optionLabel" class="opt-row">
+        <text>{{opt.optionLabel}}. {{opt.optionContent}}</text>
+      </view>
+    </view>
+    <view class="q-answer">
+      <view>你的答案：<text class="{{item.isCorrect === 1 ? 'text-success' : 'text-danger'}}">{{item.studentAnswer || '未作答'}}</text></view>
+      <view>正确答案：<text class="text-success">{{item.correctAnswer}}</text></view>
+    </view>
+  </view>
+</view>

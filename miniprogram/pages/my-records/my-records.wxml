@@ -1,0 +1,22 @@
+<view class="page">
+  <view class="card" wx:for="{{records}}" wx:key="recordId" bindtap="viewDetail" data-id="{{item.recordId}}" data-status="{{item.status}}">
+    <view class="record-header">
+      <text class="record-title">{{item.examTitle}}</text>
+      <text class="tag {{item.status >= 1 ? (item.totalScore >= 60 ? 'tag-success' : 'tag-danger') : 'tag-info'}}">
+        {{item.status === 0 ? '进行中' : item.status === 1 ? '已交卷' : '已评分'}}
+      </text>
+    </view>
+    <view class="record-body">
+      <view class="score-display" wx:if="{{item.status >= 1}}">
+        <text class="score-number">{{item.totalScore}}</text>
+        <text class="score-unit">分</text>
+      </view>
+      <view class="score-display" wx:else>
+        <text class="score-number" style="color:#909399">--</text>
+      </view>
+      <text class="submit-time" wx:if="{{item.submitTime}}">交卷: {{item.submitTime}}</text>
+    </view>
+    <view class="view-hint" wx:if="{{item.status >= 1}}">点击查看详情 ›</view>
+  </view>
+  <view class="empty-text" wx:if="{{records.length === 0}}">暂无考试记录</view>
+</view>

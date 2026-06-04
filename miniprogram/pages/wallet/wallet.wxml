@@ -1,0 +1,41 @@
+<view class="page">
+  <!-- 余额卡 -->
+  <view class="balance-card">
+    <text class="balance-label">账户余额</text>
+    <text class="balance-amount">¥{{balance}}</text>
+  </view>
+
+  <!-- 快捷充值 -->
+  <view class="card">
+    <view class="card-title">快捷充值</view>
+    <view class="amount-grid">
+      <view class="amount-item {{rechargeAmount === item ? 'active' : ''}}"
+            wx:for="{{[10, 50, 100, 200, 500, 1000]}}" wx:key="*this"
+            bindtap="selectAmount" data-amount="{{item}}">
+        ¥{{item}}
+      </view>
+    </view>
+    <view class="custom-amount">
+      <input type="digit" placeholder="自定义金额" bindinput="onCustomAmount" value="{{customAmount}}" />
+    </view>
+    <button class="btn-primary" bindtap="handleRecharge" loading="{{loading}}">立即充值 ¥{{rechargeAmount || 0}}</button>
+  </view>
+
+  <!-- 订单记录 -->
+  <view class="card">
+    <view class="card-title">交易记录</view>
+    <view wx:for="{{orders}}" wx:key="id" class="order-item">
+      <view class="order-left">
+        <text class="order-type">{{item.orderType === 1 ? '充值' : '购买考试'}}</text>
+        <text class="order-time">{{item.createTime}}</text>
+      </view>
+      <view class="order-right">
+        <text class="order-amount {{item.orderType === 1 ? 'income' : 'expense'}}">
+          {{item.orderType === 1 ? '+' : '-'}}¥{{item.amount}}
+        </text>
+        <text class="order-status">{{statusMap[item.status]}}</text>
+      </view>
+    </view>
+    <view class="empty-text" wx:if="{{orders.length === 0}}">暂无交易记录</view>
+  </view>
+</view>

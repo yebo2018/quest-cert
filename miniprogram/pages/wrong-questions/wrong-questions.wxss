@@ -1,0 +1,13 @@
+.q-header { display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx; }
+.q-index { width: 44rpx; height: 44rpx; border-radius: 50%; background: #f56c6c; color: #fff; text-align: center; line-height: 44rpx; font-size: 24rpx; }
+.q-type { font-size: 22rpx; color: #909399; }
+.q-content { font-size: 28rpx; line-height: 1.7; margin-bottom: 16rpx; }
+.q-options { margin-bottom: 16rpx; }
+.opt-row { font-size: 26rpx; color: #606266; line-height: 2; padding: 4rpx 12rpx; border-radius: 6rpx; }
+.opt-correct { background: #e8f5e9; color: #67c23a; }
+.answer-section { padding-top: 16rpx; border-top: 1rpx solid #f0f0f0; }
+.answer-row { display: flex; margin-bottom: 8rpx; font-size: 26rpx; }
+.answer-label { color: #909399; min-width: 120rpx; }
+.text-success { color: #67c23a; font-weight: 600; }
+.text-danger { color: #f56c6c; font-weight: 600; }
+.analysis-text { color: #606266; flex: 1; }

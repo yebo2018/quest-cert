@@ -1,0 +1,48 @@
+# ===== Backend =====
+backend/target/
+*.class
+*.jar
+*.war
+*.log
+logs/
+
+# ===== Frontend =====
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.local
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+*.swp
+*.swo
+*~
+
+# ===== AI Tools =====
+.claude/
+.codex/
+.cursor/
+
+# ===== Environment =====
+.env
+.env.local
+.env.*.local
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== Docker =====
+docker-data/
+
+# ===== Misc =====
+*.bak
+*.tmp
+*.err

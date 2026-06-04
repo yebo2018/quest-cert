@@ -1,0 +1,16 @@
+.score-card { background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 16rpx; padding: 40rpx; margin-bottom: 20rpx; color: #fff; }
+.score-main { text-align: center; margin-bottom: 24rpx; }
+.score-value { font-size: 80rpx; font-weight: bold; }
+.score-total { font-size: 32rpx; opacity: 0.8; }
+.score-detail { display: flex; justify-content: space-around; }
+.score-item { text-align: center; }
+.score-item .label { display: block; font-size: 24rpx; opacity: 0.7; }
+.score-item .value { display: block; font-size: 28rpx; font-weight: 600; }
+.q-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12rpx; }
+.q-index { width: 48rpx; height: 48rpx; border-radius: 50%; background: #667eea; color: #fff; text-align: center; line-height: 48rpx; font-size: 24rpx; }
+.q-content { font-size: 28rpx; line-height: 1.7; margin-bottom: 12rpx; }
+.q-options { margin-left: 16rpx; margin-bottom: 12rpx; }
+.opt-row { font-size: 26rpx; color: #606266; line-height: 2; }
+.q-answer { font-size: 24rpx; color: #909399; padding-top: 12rpx; border-top: 1rpx solid #f0f0f0; }
+.text-success { color: #67c23a; font-weight: 600; }
+.text-danger { color: #f56c6c; font-weight: 600; }

@@ -1,0 +1,36 @@
+<view class="page">
+  <view class="header">
+    <text class="title">{{examTitle}}</text>
+    <text class="timer">{{formatTime}}</text>
+  </view>
+
+  <view class="question" wx:if="{{currentQuestion}}">
+    <view class="q-header">第{{currentIdx + 1}}/{{questions.length}}题 ({{currentQuestion.score}}分)</view>
+    <view class="q-content">{{currentQuestion.content}}</view>
+
+    <!-- 单选/判断 -->
+    <radio-group wx:if="{{currentQuestion.questionType === 1 || currentQuestion.questionType === 3}}" bindchange="onRadioChange">
+      <view class="option" wx:for="{{currentQuestion.questionType === 3 ? tfOptions : currentQuestion.options}}" wx:key="optionLabel">
+        <radio value="{{item.optionLabel}}" checked="{{answers[currentQuestion.questionId] === item.optionLabel}}" />
+        <text>{{item.optionLabel}}. {{item.optionContent}}</text>
+      </view>
+    </radio-group>
+
+    <!-- 多选 -->
+    <checkbox-group wx:elif="{{currentQuestion.questionType === 2}}" bindchange="onCheckChange">
+      <view class="option" wx:for="{{currentQuestion.options}}" wx:key="optionLabel">
+        <checkbox value="{{item.optionLabel}}" checked="{{answers[currentQuestion.questionId] && answers[currentQuestion.questionId].indexOf(item.optionLabel) >= 0}}" />
+        <text>{{item.optionLabel}}. {{item.optionContent}}</text>
+      </view>
+    </checkbox-group>
+
+    <!-- 填空/简答 -->
+    <textarea wx:else class="answer-input" placeholder="请输入答案" value="{{answers[currentQuestion.questionId]}}" bindinput="onTextInput" />
+  </view>
+
+  <view class="actions">
+    <button size="mini" bindtap="prevQuestion" disabled="{{currentIdx === 0}}">上一题</button>
+    <button size="mini" bindtap="nextQuestion" disabled="{{currentIdx >= questions.length - 1}}">下一题</button>
+    <button size="mini" type="warn" bindtap="submitExam">交卷</button>
+  </view>
+</view>

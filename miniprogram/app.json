@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/exam-list/exam-list",
+    "pages/my-records/my-records",
+    "pages/index/index",
+    "pages/login/login",
+    "pages/exam-take/exam-take",
+    "pages/exam-result/exam-result",
+    "pages/wrong-questions/wrong-questions",
+    "pages/wallet/wallet"
+  ],
+  "window": {
+    "navigationBarTitleText": "Quest-Cert认证考试",
+    "navigationBarBackgroundColor": "#667eea",
+    "navigationBarTextStyle": "white",
+    "backgroundTextStyle": "dark",
+    "backgroundColor": "#f5f7fa"
+  },
+  "tabBar": {
+    "color": "#909399",
+    "selectedColor": "#667eea",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/exam-list/exam-list",
+        "text": "考试",
+        "iconPath": "static/tab-exam.png",
+        "selectedIconPath": "static/tab-exam-active.png"
+      },
+      {
+        "pagePath": "pages/my-records/my-records",
+        "text": "成绩",
+        "iconPath": "static/tab-score.png",
+        "selectedIconPath": "static/tab-score-active.png"
+      },
+      {
+        "pagePath": "pages/index/index",
+        "text": "我的",
+        "iconPath": "static/tab-my.png",
+        "selectedIconPath": "static/tab-my-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

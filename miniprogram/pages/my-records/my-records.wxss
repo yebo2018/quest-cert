@@ -1,0 +1,8 @@
+.record-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12rpx; }
+.record-title { font-size: 30rpx; font-weight: 500; flex: 1; }
+.record-body { display: flex; justify-content: space-between; align-items: center; }
+.score-display { display: flex; align-items: baseline; }
+.score-number { font-size: 56rpx; font-weight: bold; color: #667eea; }
+.score-unit { font-size: 26rpx; color: #909399; margin-left: 4rpx; }
+.submit-time { font-size: 24rpx; color: #c0c4cc; }
+.view-hint { text-align: right; font-size: 24rpx; color: #667eea; margin-top: 8rpx; }

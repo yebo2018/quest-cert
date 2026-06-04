@@ -1,0 +1,32 @@
+<view class="page">
+  <view class="card" wx:for="{{questions}}" wx:key="questionId">
+    <view class="q-header">
+      <text class="q-index">{{index + 1}}</text>
+      <text class="tag tag-danger">答错</text>
+      <text class="q-type">{{typeMap[item.questionType] || ''}}</text>
+    </view>
+    <view class="q-content">{{item.content}}</view>
+
+    <view class="q-options" wx:if="{{item.options && item.options.length > 0}}">
+      <view wx:for="{{item.options}}" wx:for-item="opt" wx:key="optionLabel" class="opt-row {{item.correctAnswer === opt.optionLabel ? 'opt-correct' : ''}}">
+        {{opt.optionLabel}}. {{opt.optionContent}}
+      </view>
+    </view>
+
+    <view class="answer-section">
+      <view class="answer-row">
+        <text class="answer-label">你的答案</text>
+        <text class="text-danger">{{item.studentAnswer || '未作答'}}</text>
+      </view>
+      <view class="answer-row">
+        <text class="answer-label">正确答案</text>
+        <text class="text-success">{{item.correctAnswer}}</text>
+      </view>
+      <view class="answer-row" wx:if="{{item.analysis}}">
+        <text class="answer-label">解析</text>
+        <text class="analysis-text">{{item.analysis}}</text>
+      </view>
+    </view>
+  </view>
+  <view class="empty-text" wx:if="{{questions.length === 0}}">🎉 暂无错题，继续保持！</view>
+</view>

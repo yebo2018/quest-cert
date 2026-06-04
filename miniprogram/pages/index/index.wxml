@@ -1,0 +1,41 @@
+<view class="page">
+  <!-- 用户信息卡 -->
+  <view class="user-card">
+    <view class="avatar">{{userInfo.nickname ? userInfo.nickname[0] : '用'}}</view>
+    <view class="user-info">
+      <text class="nickname">{{userInfo.nickname || userInfo.username || '未登录'}}</text>
+      <text class="username">@{{userInfo.username}}</text>
+    </view>
+  </view>
+
+  <!-- 功能列表 -->
+  <view class="card menu-card">
+    <view class="menu-item" bindtap="goTo" data-url="/pages/wallet/wallet">
+      <text class="menu-icon">💰</text>
+      <text class="menu-text">我的钱包</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goTo" data-url="/pages/wrong-questions/wrong-questions">
+      <text class="menu-icon">📝</text>
+      <text class="menu-text">错题本</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="showChangePwd">
+      <text class="menu-icon">🔒</text>
+      <text class="menu-text">修改密码</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="showAbout">
+      <text class="menu-icon">ℹ️</text>
+      <text class="menu-text">关于系统</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <view class="card menu-card">
+    <view class="menu-item logout" bindtap="logout">
+      <text class="menu-icon">🚪</text>
+      <text class="menu-text">退出登录</text>
+    </view>
+  </view>
+</view>
