@@ -46,3 +46,5 @@ docker-data/
 *.bak
 *.tmp
 *.err
+.codegraph/
+deploy-win10/quest-cert.jar
