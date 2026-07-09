@@ -1,103 +1,226 @@
-# Quest-Cert 认证考试系统 - Win10 部署包
+# Quest-Cert 认证考试系统 · Win10 一键部署包
 
-## 📦 包内文件说明
+> 版本：v0.2.0（一体化 · 安全加固 · 数据备份）
+> 打包时间：见 quest-cert.jar 文件时间戳
+> 部署形态：单 jar 一体化（前端 + 后端 + 静态资源 同一进程）
+
+---
+
+## 📦 包内文件
 
 ```
 deploy-win10/
-├── quest-cert.jar      ← 系统主程序（前后端一体）
-├── application.yml     ← 配置文件（需修改数据库密码）
-├── start.bat           ← 双击启动系统
-├── stop.bat            ← 双击停止系统
-├── init-db.bat         ← 一键创建数据库
-├── sql/                ← 数据库脚本备份（自动执行，无需手动）
-└── README.md           ← 本文件
+├── quest-cert.jar       ← 系统主程序（前端已内嵌，无需另起 nginx）
+├── application.yml      ← 配置文件（数据库密码、备份、支付等）
+├── start.bat            ← 双击启动
+├── stop.bat             ← 双击停止
+├── init-db.bat          ← 一键创建 quest_cert 数据库
+├── sql/                 ← V1 ~ V23 Flyway 迁移脚本（jar 内已内嵌，此目录仅备份用）
+└── README.md            ← 本文件
 ```
+
+---
+
+## ✅ 前置条件
+
+| 依赖 | 版本要求 | 说明 |
+|------|---------|------|
+| JDK  | 17+     | 推荐 Eclipse Temurin / Microsoft OpenJDK |
+| MySQL| 8.0+    | 服务必须启动，root 账号能连本机 |
+| mysqldump | 随 MySQL 附带 | 需能在命令行调用（用于数据备份，见下方说明） |
+
+**不需要**：Redis、Nginx、Node.js、Docker（本部署包全部通过单 jar 提供）。
+
+### mysqldump 加入 PATH（数据备份功能需要）
+
+MySQL 默认安装目录：`C:\Program Files\MySQL\MySQL Server 8.0\bin\`
+
+任选其一：
+1. **推荐**：将上面这个 `bin\` 目录加进系统环境变量 PATH，然后重开命令行。
+2. **替代**：编辑 `application.yml`，把 `backup.mysqldump-path` 改成 `mysqldump.exe` 的**绝对路径**（记得双反斜杠或用正斜杠）：
+   ```yaml
+   backup:
+     mysqldump-path: C:/Program Files/MySQL/MySQL Server 8.0/bin/mysqldump.exe
+   ```
+
+验证：命令行执行 `mysqldump --version` 能看到版本号即成功。
 
 ---
 
 ## 🚀 三步部署
 
-### 前提条件
-- ✅ 已安装 JDK 17（你已有）
-- ✅ 已安装 MySQL 8（你已有）
-- ✅ MySQL 服务正在运行
+### 第 1 步：修改数据库密码
 
-### 第一步：修改数据库密码
+用记事本打开 `application.yml`，找到 `password:` 那行，改成你的 MySQL root 密码，保存。
 
-用记事本打开 `application.yml`，找到第 15 行：
+### 第 2 步：创建数据库
 
-```yaml
-    password: root123456
+双击 `init-db.bat`，输入 MySQL root 密码回车。
+
+看到"数据库 quest_cert 已创建"即成功。表结构无需手动导入 —— Flyway 会在首次启动时自动执行 V1 ~ V23 建表 + 建默认管理员。
+
+### 第 3 步：启动系统
+
+双击 `start.bat`。等到窗口出现：
+```
+Started QuestCertApplication in x.xx seconds
 ```
 
-改为 **你的 MySQL root 密码**，保存。
+打开浏览器访问：**http://localhost:8080**
 
-### 第二步：创建数据库
-
-双击 `init-db.bat`，按提示输入 MySQL 密码。
-
-或者手动执行：
-```sql
-mysql -u root -p
-CREATE DATABASE quest_cert DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
-exit;
-```
-
-### 第三步：启动系统
-
-双击 `start.bat`，等待出现：
-```
-Started QuestCertApplication in xx seconds
-```
-
-然后打开浏览器访问：**http://localhost:8080**
+关闭窗口 = 停止服务。或双击 `stop.bat` 一键停。
 
 ---
 
 ## 🔐 登录信息
 
-| 角色 | 地址 | 用户名 | 密码 | 密钥 |
-|------|------|--------|------|------|
-| 管理员 | http://localhost:8080/admin-login | admin | admin123456 | QC-ADMIN-2026-SECRET |
-| 学生 | http://localhost:8080 | 自行注册 | — | — |
+| 角色 | 入口地址 | 用户名 | 密码 | 管理员密钥 |
+|------|---------|--------|------|-----------|
+| 超级管理员 | http://localhost:8080/admin-login | admin | admin123456 | QC-ADMIN-2026-SECRET |
+| 学生 | http://localhost:8080/login | 自行注册 | — | — |
+
+**⚠️ 生产环境务必修改：**
+1. 登录后立即改 admin 密码
+2. 密钥 `QC-ADMIN-2026-SECRET` 在源代码中出现过，请连 MySQL 后重设：
+   ```sql
+   -- 生成新哈希（strength=12）：可用 https://bcrypt.online/ 或后端启动时的 BCryptPasswordEncoder
+   UPDATE sys_admin_secret SET secret_key = '<新的BCrypt哈希>' WHERE id = 1;
+   ```
+
+---
+
+## 🛡️ 安全防护（已内置，无需额外配置）
+
+| 机制 | 效果 |
+|------|------|
+| BCrypt 密码哈希 | strength=12，离线爆破成本高 |
+| 图形验证码 | 连续 3 次登录失败后，同一 IP 的登录请求要求填验证码 |
+| IP 封禁 | 同一 IP 10 分钟内失败 10 次，封 30 分钟 |
+| 账号锁定 | 同账号 5 次失败，锁定该账号 30 分钟 |
+| 登录审计 | 每次登录（成功/失败）都写 `sys_login_log` 表，含 IP/UA/时间/失败原因 |
+| JWT 无状态 | 关闭 Session，token 过期 24 小时 |
+| 管理员密钥 | 已 BCrypt 哈希存储，不落明文 |
+
+---
+
+## 💾 数据备份
+
+**自动备份**：每天凌晨 3 点自动全库备份，输出到 `data\backup\` 目录，命名 `quest_cert_YYYYMMDD_HHMMSS.sql`。默认保留最近 7 份，超出自动清理。
+
+**手动备份**：
+- 登录管理员账号 → 左侧菜单"数据备份" → 点击"立即备份"
+- 表格里可"下载"（保存到本地）或"删除"某条备份记录
+
+**恢复数据**（灾难恢复场景）：
+```bash
+# 命令行
+mysql -u root -p quest_cert < data\backup\quest_cert_YYYYMMDD_HHMMSS.sql
+```
+
+**配置调整**（application.yml）：
+```yaml
+backup:
+  enabled: true          # 关闭备份功能整个模块（含 cron 和手动接口）
+  dir: ./data/backup     # 输出目录
+  cron: 0 0 3 * * ?      # 自动备份 cron（每日 3 点）；改成 0 0 */6 * * ? 就是每 6 小时一次
+  keep: 7                # 保留份数
+```
+
+---
+
+## 💳 支付配置（可选）
+
+默认关闭。若需要开通：
+
+编辑 `application.yml`：
+```yaml
+payment:
+  wechat:
+    enabled: true
+    app-id: <微信商户 APPID>
+    mch-id: <微信商户号>
+    api-v3-key: <APIv3 密钥>
+    private-key-path: <apiclient_key.pem 绝对路径>
+    serial-number: <证书序列号>
+    notify-url: https://你的域名/api/payment/notify/wechat
+  alipay:
+    enabled: true
+    app-id: <支付宝 APPID>
+    private-key: <应用私钥>
+    alipay-public-key: <支付宝公钥>
+    notify-url: https://你的域名/api/payment/notify/alipay
+    return-url: https://你的域名/payment/result
+```
+
+⚠️ 支付回调必须公网可达。本地测试建议用 ngrok/frp 等内网穿透。
 
 ---
 
 ## ⚠️ 常见问题
 
-### Q: 启动报 "Access denied"
-改 `application.yml` 里的 `password` 为正确的 MySQL 密码
+### Q1: 启动时报 `Access denied for user 'root'`
+`application.yml` 里的 `password` 不对，改成正确的 MySQL 密码。
 
-### Q: 启动报 "Unknown database"
-先运行 `init-db.bat` 或手动创建数据库
+### Q2: 启动时报 `Unknown database 'quest_cert'`
+先双击 `init-db.bat` 建库。
 
-### Q: 端口 8080 被占用
-- 双击 `stop.bat` 停止旧进程
-- 或改 `application.yml` 第 2 行 `port: 8080` 为其他端口如 `9090`
+### Q3: 启动时报 `Flyway migration failed`
+先在 MySQL 里手动 `DROP DATABASE quest_cert; CREATE DATABASE quest_cert ...`，然后重启 start.bat 让 Flyway 从零重跑。**注意会丢数据**——生产环境请先手动恢复 SQL 备份。
 
-### Q: 浏览器打开空白
-等后端完全启动后（看到 `Started` 字样）再刷新页面
+### Q4: 8080 端口被占用
+- 双击 `stop.bat` 停旧进程；或
+- 改 `application.yml` 的 `server.port: 8080` 为 `9090` 或其他。
 
-### Q: MySQL 未启动
-- 按 `Win+R` 输入 `services.msc` 回车
-- 找到 `MySQL` 或 `MySQL80` 服务，右键 → 启动
+### Q5: 浏览器打开是 API JSON 而非页面
+你可能访问了 `/api/xxx`。请访问根路径 `http://localhost:8080/`。
+
+### Q6: 备份提示"mysqldump 命令未找到"
+看上面「mysqldump 加入 PATH」章节。
+
+### Q7: 忘记管理员密码
+直连 MySQL 手动重置：
+```sql
+-- 新密码为 admin123456（BCrypt strength=12）
+UPDATE sys_user 
+SET password = '$2a$12$K/NbGVrP5O/cYrBGpsiCM.hDPeokFed5xFcuCfn.Xj3cDE0IlTIGC',
+    login_fail_count = 0, 
+    lock_until = NULL
+WHERE username = 'admin';
+```
+
+### Q8: 想清除临时封 IP
+```sql
+DELETE FROM sys_login_log WHERE ip = '<你的IP>';
+-- 内存计数器随下次启动清零，或等 30 分钟自动过期
+```
 
 ---
 
 ## 📋 系统功能一览
 
-- 题库管理（单选/多选/判断/填空/简答）
-- 智能组卷 & 手动组卷
-- 在线考试 & 自动阅卷
-- 防作弊（切屏检测、题目乱序）
-- 班级管理 & 定向发布考试
-- 付费考试 & 钱包充值
-- 错题本 & 成绩统计
-- 财务管理 & 退款审核
-- 操作日志
-- 多角色：超级管理员 / 教师 / 财务 / 学生
-- API 文档：http://localhost:8080/api/swagger-ui.html
+- ✅ 用户/角色/权限（超管/教师/财务/学生）
+- ✅ 题库管理（单选/多选/判断/填空/简答，Excel 导入导出）
+- ✅ 智能组卷 + 手动组卷 + 试卷预览
+- ✅ 班级管理 + 定向发布考试
+- ✅ 在线考试（防作弊：切屏检测、题目乱序、选项乱序）
+- ✅ 自动阅卷 + 主观题人工阅卷
+- ✅ 考试统计 + 错题本 + 成绩分析
+- ✅ 钱包充值 + 付费考试 + 我的订单
+- ✅ 财务总览 + 全部订单 + 交易流水 + 退款审核
+- ✅ 系统操作日志 + 登录审计日志
+- ✅ 数据备份（自动 + 手动 + 下载）
+- ✅ 图形验证码 + IP 封禁 + 账号锁定
+- ✅ API 文档：http://localhost:8080/swagger-ui.html
 
 ---
 
-> 生产环境部署（含HTTPS/域名/Docker）请参考项目 docs/ 目录下的其他文档
+## 📞 生产环境建议
+
+- 修改 JWT secret（`application.yml` 里 `jwt.secret`），换成随机长字符串
+- 修改管理员密钥（`sys_admin_secret` 表）
+- MySQL root 密码用强密码，考虑单独建 quest_cert 专用账号并授限权限
+- 建议在前面挂 Nginx 反代 + HTTPS
+- 备份目录 `data\backup` 建议定期同步到外部存储（NAS / OSS）
+- 想删备份可到管理端 UI 或直接删磁盘 + 清 `sys_backup_record` 记录
+
+生产/云上部署详见项目 `docs/` 目录（ALIYUN_DEPLOY / DOCKER_DEPLOY / LOCAL_DEPLOY）。

@@ -31,6 +31,10 @@ frontend/.vite/
 
 # ===== Runtime data (数据库备份等运行时产出，不进版本库) =====
 backend/data/
+
+# ===== Deploy artifacts (二进制打包件，通过 Release 附件发布，不进版本库) =====
+deploy-win10/quest-cert.jar
+deploy-win10.zip
 .cursor/
 
 # ===== Environment =====

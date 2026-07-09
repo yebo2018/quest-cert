@@ -15,6 +15,14 @@ spring:
     url: jdbc:mysql://localhost:3306/quest_cert?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root
     password: root123456
+    hikari:
+      # 连接池参数（考试场景峰值并发，避免默认 10 太小 + max-lifetime 未设导致断连）
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000    # 30s
+      idle-timeout: 600000         # 10min
+      max-lifetime: 1800000        # 30min，须小于 MySQL wait_timeout 默认 8h
+      connection-test-query: SELECT 1
 
   flyway:
     enabled: true
@@ -42,7 +50,10 @@ logging:
     com.questcert: info
 
 jwt:
-  secret: QuestCertSecretKey2024ForJwtTokenSigningMustBe256BitsLong!!
+  # ⚠️ 生产环境必须替换成随机长字符串！可用如下方式生成（Linux/Mac）：
+  #   openssl rand -base64 48
+  # Windows PowerShell：[Convert]::ToBase64String((1..48 | ForEach-Object {Get-Random -Max 256}))
+  secret: CHANGE_ME_IN_PRODUCTION_QuestCertDevOnlyDefaultSecretMustBeReplacedByEnvVar!!
   expiration: 86400000
 
 payment:
@@ -61,3 +72,17 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+# 数据备份配置（Win10 部署：mysqldump 需能通过 PATH 调用；否则改 mysqldump-path 为绝对路径）
+backup:
+  # 是否启用备份功能（含定时 cron 与手动接口）
+  enabled: true
+  # 备份文件输出目录（相对启动目录），默认在 jar 同级 data/backup 下
+  dir: ./data/backup
+  # mysqldump 可执行文件路径；默认走 PATH。若 MySQL 未加入 PATH，改成如：
+  #   mysqldump-path: C:/Program Files/MySQL/MySQL Server 8.0/bin/mysqldump.exe
+  mysqldump-path: mysqldump
+  # 自动备份 cron（默认每日凌晨 3 点）；Spring cron 格式 秒 分 时 日 月 周
+  cron: 0 0 3 * * ?
+  # 保留最近 N 份，超过自动清理
+  keep: 7

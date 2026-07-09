@@ -12,6 +12,18 @@ spring:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:quest_cert}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: ${MYSQL_USERNAME:root}
     password: ${MYSQL_PASSWORD:root123456}
+    hikari:
+      # 连接池核心参数（考试场景峰值并发，默认 10 偏小）
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      # 获取连接超时（毫秒），30s
+      connection-timeout: 30000
+      # 空闲连接最大保留时间（毫秒），10min
+      idle-timeout: 600000
+      # 连接最大存活时间（毫秒），30min；必须 < MySQL wait_timeout（默认 8h），
+      # 避免拿到已被 MySQL 端断掉的连接导致偶发 Communications link failure
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
 
   flyway:
     enabled: true
@@ -40,8 +52,11 @@ logging:
     com.questcert: info
 
 # JWT 配置
+# ⚠️ 生产环境务必通过 JWT_SECRET 环境变量注入随机长字符串！
+# 默认值仅供开发/首次部署使用；应用启动时若检测到使用默认值会打 WARN 日志。
+# 生成随机 secret：openssl rand -base64 64
 jwt:
-  secret: ${JWT_SECRET:QuestCertSecretKey2024ForJwtTokenSigningMustBe256BitsLong!!}
+  secret: ${JWT_SECRET:CHANGE_ME_IN_PRODUCTION_QuestCertDevOnlyDefaultSecretMustBeReplacedByEnvVar!!}
   expiration: 86400000  # 24 hours in milliseconds
 
 # 支付配置
