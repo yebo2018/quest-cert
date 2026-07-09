@@ -10,7 +10,6 @@
 |------|------|------|----------|
 | JDK | 17+ | 运行后端 | https://adoptium.net/ |
 | MySQL | 8.0+ | 数据库 | https://dev.mysql.com/downloads/ |
-| Redis | 7.0+ | 缓存 | https://redis.io/download/ |
 | Node.js | 18+ | 前端运行 | https://nodejs.org/ |
 | Maven | 3.8+ | 后端构建 | https://maven.apache.org/download.cgi |
 | Git | 任意 | 获取代码 | https://git-scm.com/ |
@@ -84,40 +83,7 @@ mysql -u root -proot123456 -e "CREATE DATABASE quest_cert DEFAULT CHARSET utf8mb
 
 ---
 
-## 四、安装 Redis
-
-### Windows
-Windows 没有官方 Redis，两种方式：
-
-**方式A：Memurai（推荐）**
-1. 访问 https://www.memurai.com/get-memurai 下载免费开发版
-2. 安装后自动启动
-
-**方式B：通过 WSL**
-```cmd
-wsl --install
-wsl
-sudo apt install redis-server -y
-sudo service redis-server start
-```
-
-### macOS
-```bash
-brew install redis
-brew services start redis
-redis-cli ping  # 返回 PONG 即成功
-```
-
-### Linux (Ubuntu)
-```bash
-sudo apt install redis-server -y
-sudo systemctl start redis && sudo systemctl enable redis
-redis-cli ping  # 返回 PONG
-```
-
----
-
-## 五、安装 Node.js
+## 四、安装 Node.js
 
 ### 所有系统
 访问 https://nodejs.org/ 下载 LTS 版本安装即可。
@@ -135,7 +101,7 @@ npm config set registry https://registry.npmmirror.com
 
 ---
 
-## 六、安装 Maven
+## 五、安装 Maven
 
 ### Windows
 1. 访问 https://maven.apache.org/download.cgi 下载 `apache-maven-3.9.x-bin.zip`
@@ -174,7 +140,7 @@ mvn -version
 
 ---
 
-## 七、获取代码并配置
+## 六、获取代码并配置
 
 ```bash
 git clone https://github.com/your-org/quest-cert.git
@@ -186,7 +152,7 @@ cp .env.example .env
 
 ---
 
-## 八、启动后端
+## 七、启动后端
 
 ```bash
 cd backend
@@ -200,7 +166,7 @@ mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
 ---
 
-## 九、启动前端
+## 八、启动前端
 
 打开新终端（后端别关）：
 ```bash
@@ -213,7 +179,7 @@ npm run dev         # 启动
 
 ---
 
-## 十、登录系统
+## 九、登录系统
 
 | 入口 | 地址 | 账号 | 密码 | 密钥 |
 |------|------|------|------|------|
@@ -222,27 +188,25 @@ npm run dev         # 启动
 
 ---
 
-## 十一、每日启动速查
+## 十、每日启动速查
 
 ```bash
 # 1. MySQL（已设开机自启则跳过）
-# 2. Redis（已设开机自启则跳过）
-# 3. 后端
+# 2. 后端
 cd quest-cert/backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev
-# 4. 前端（新终端）
+# 3. 前端（新终端）
 cd quest-cert/frontend && npm run dev
-# 5. 浏览器访问 http://localhost:5173
+# 4. 浏览器访问 http://localhost:5173
 ```
 
 ---
 
-## 十二、常见问题
+## 十一、常见问题
 
 | 问题 | 原因 | 解决 |
 |------|------|------|
 | Access denied for user 'root' | MySQL 密码不对 | 修改 `.env` 中 MYSQL_PASSWORD |
 | Communications link failure | MySQL 没启动 | 启动 MySQL 服务 |
-| Unable to connect to Redis | Redis 没启动 | 启动 Redis 服务 |
 | npm install 很慢 | 网络问题 | `npm config set registry https://registry.npmmirror.com` |
 | Port 8080 already in use | 端口被占 | 关掉占用程序或改端口 |
 | 管理员登录提示"请使用管理员专属入口" | 用了普通入口 | 改用 `/admin-login` |

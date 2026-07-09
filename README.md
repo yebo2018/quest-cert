@@ -7,9 +7,10 @@ Quest-Cert 是一个功能完善的在线认证考试系统，支持题库管理
 ### 后端
 - **Java 17** + **Spring Boot 3.2.x**
 - **MyBatis-Plus** — ORM 框架
-- **Redis** — 缓存与会话管理
 - **MySQL 8.0** — 关系型数据库
 - **Flyway** — 数据库版本迁移
+
+> 认证采用无状态 JWT，无需 Redis 等会话存储。
 
 ### 前端
 - **Vue 3** (Composition API) + **TypeScript**
@@ -31,34 +32,36 @@ Quest-Cert 是一个功能完善的在线认证考试系统，支持题库管理
 - Node.js 18+ (本地开发)
 - Maven 3.8+ (本地开发)
 
-### 方式一：Docker Compose 一键启动
+### 方式一：Docker Compose 一键启动（一体化）
 
 ```bash
 # 复制环境变量配置
 cp .env.example .env
 
-# 启动全部服务
+# 启动全部服务（仅 MySQL + backend 两个容器）
 docker-compose up -d
 ```
 
-访问：
-- 前端：http://localhost:5173
+后端单进程同时提供前端页面与 API，访问：
+- 应用（前端 + 后台）：http://localhost:8080
 - 后端 API：http://localhost:8080/api
+- 接口文档：http://localhost:8080/api/swagger-ui.html
 
 ### 方式二：本地开发
 
 ```bash
-# 1. 启动基础设施（MySQL + Redis）
+# 1. 启动基础设施（仅 MySQL）
 docker-compose -f docker-compose.dev.yml up -d
 
-# 2. 启动后端
+# 2. 启动后端（已内置前端静态资源）
 cd backend
-mvn spring-boot:run -Dspring-boot.run.profiles=dev
+./mvnw spring-boot:run -Dspring-boot.run.profiles=dev
+# 访问 http://localhost:8080
 
-# 3. 启动前端
+# 3.（可选）前端热更新开发：单独起 Vite dev server
 cd frontend
 npm install
-npm run dev
+npm run dev   # http://localhost:5173，通过 vite 代理 /api 到后端
 ```
 
 ## 项目结构

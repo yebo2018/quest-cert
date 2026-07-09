@@ -76,6 +76,10 @@
           <el-icon><User /></el-icon>
           <span>用户管理</span>
         </el-menu-item>
+        <el-menu-item v-if="userStore.hasRole('SUPER_ADMIN')" index="/admin/backup">
+          <el-icon><FolderOpened /></el-icon>
+          <span>数据备份</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 
@@ -104,7 +108,7 @@
 </template>
 
 <script setup lang="ts">
-  import { HomeFilled, User, ArrowDown, Document, Notebook, Timer, Edit, Checked, DataAnalysis, Trophy, WarningFilled, Wallet, List, Money, OfficeBuilding as School } from '@element-plus/icons-vue'
+  import { HomeFilled, User, ArrowDown, Document, Notebook, Timer, Edit, Checked, DataAnalysis, Trophy, WarningFilled, Wallet, List, Money, FolderOpened, OfficeBuilding as School } from '@element-plus/icons-vue'
   import { useUserStore } from '@/stores/user'
   import { useRoute } from 'vue-router'
 

@@ -20,7 +20,6 @@
 |------|------|------|
 | 应用服务器 | 4核8G × 1 | 后端 + 前端 Nginx |
 | 数据库 | 云 RDS MySQL 8.0（2核4G） | 托管数据库，自动备份 |
-| 缓存 | 云 Redis（1G） | 托管 Redis |
 | 对象存储 | OSS / COS | 存储题目图片等文件（可选） |
 | 带宽 | 10Mbps 或 CDN | 前端静态资源走 CDN |
 | 操作系统 | Ubuntu 22.04 | |
@@ -33,7 +32,6 @@
 |------|------|------|
 | 应用服务器 | 4核8G × 2 | Nginx 负载均衡 |
 | 数据库 | 云 RDS MySQL 8.0（4核8G，读写分离） | 主从架构 |
-| 缓存 | 云 Redis（2G，集群版） | 考试答案缓存 |
 | 负载均衡 | SLB / CLB | 应用层负载均衡 |
 | CDN | 全站加速 | 静态资源 + API 加速 |
 | 对象存储 | OSS / COS | |
@@ -51,7 +49,6 @@
 | JDK | 17+ | 后端运行 |
 | Node.js | 18+ | 前端构建（仅构建时需要） |
 | MySQL | 8.0+ | 数据库 |
-| Redis | 7.0+ | 缓存/会话 |
 | Nginx | 1.24+ | 反向代理/静态资源 |
 | Docker (可选) | 24+ | 容器化部署 |
 
@@ -93,9 +90,6 @@ MYSQL_PASSWORD=YourStrongPassword@2026
 
 # JWT 密钥（务必修改！使用随机字符串）
 JWT_SECRET=YourRandomJwtSecretKeyAtLeast256BitsLong2026!!
-
-# Redis 密码
-REDIS_PASSWORD=YourRedisPassword
 
 # 后端生产环境
 SPRING_PROFILES_ACTIVE=prod
@@ -141,16 +135,6 @@ services:
       timeout: 5s
       retries: 5
 
-  redis:
-    image: redis:7-alpine
-    container_name: quest-cert-redis
-    restart: always
-    command: redis-server --requirepass ${REDIS_PASSWORD} --maxmemory 512mb --maxmemory-policy allkeys-lru
-    ports:
-      - "127.0.0.1:6379:6379"
-    volumes:
-      - redis-data:/data
-
   backend:
     build:
       context: ./backend
@@ -163,9 +147,6 @@ services:
       MYSQL_DATABASE: quest_cert
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD}
       SPRING_PROFILES_ACTIVE: prod
       JWT_SECRET: ${JWT_SECRET}
       WECHAT_PAY_ENABLED: ${WECHAT_PAY_ENABLED:-false}
@@ -190,8 +171,6 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
-      redis:
-        condition: service_started
 
   nginx:
     image: nginx:alpine
@@ -210,7 +189,6 @@ services:
 
 volumes:
   mysql-data:
-  redis-data:
 YAML
 ```
 
@@ -328,28 +306,24 @@ apt install openjdk-17-jdk
 apt install mysql-server-8.0
 mysql_secure_installation
 
-# 3. 安装 Redis
-apt install redis-server
-# 修改 /etc/redis/redis.conf 设置密码
-
-# 4. 安装 Nginx
+# 3. 安装 Nginx
 apt install nginx
 
-# 5. 构建后端
+# 4. 构建后端
 cd backend
 mvn clean package -DskipTests
 # 产物: target/quest-cert-0.1.0-SNAPSHOT.jar
 
-# 6. 构建前端
+# 5. 构建前端
 cd frontend
 npm install && npm run build
 # 产物: dist/
 
-# 7. 部署后端（systemd 服务）
+# 6. 部署后端（systemd 服务）
 cat > /etc/systemd/system/quest-cert.service << SERVICE
 [Unit]
 Description=Quest-Cert Backend
-After=mysql.service redis.service
+After=mysql.service
 
 [Service]
 User=www-data
@@ -365,7 +339,7 @@ SERVICE
 systemctl enable quest-cert
 systemctl start quest-cert
 
-# 8. 部署前端
+# 7. 部署前端
 cp -r frontend/dist/* /var/www/quest-cert/
 # 配置 Nginx 指向该目录
 ```
@@ -478,10 +452,10 @@ docker logs quest-cert-backend 2>&1 | grep ERROR
 
 | 场景 | 优化措施 |
 |------|----------|
-| 大规模并发考试（500+人同时） | JVM 堆内存调至 2G+；数据库连接池调至 100；考试答案先写 Redis 再异步入库 |
+| 大规模并发考试（500+人同时） | JVM 堆内存调至 2G+；数据库连接池调至 100；考虑应用层横向扩展与负载均衡 |
 | 前端加载慢 | 开启 Gzip；静态资源上 CDN；路由懒加载（已实现） |
 | 数据库慢查询 | 开启慢查询日志；为高频查询添加索引；考虑读写分离 |
-| 支付高峰 | Redis 分布式锁保护扣款；订单号预生成 |
+| 支付高峰 | 数据库行锁保护扣款；订单号预生成 |
 
 ---
 
@@ -491,8 +465,7 @@ docker logs quest-cert-backend 2>&1 | grep ERROR
 - [ ] 修改管理员登录密钥（数据库 `sys_admin_secret`）
 - [ ] 修改 JWT Secret（`.env` 中 `JWT_SECRET`）
 - [ ] 修改 MySQL root 密码
-- [ ] 修改 Redis 密码
-- [ ] 确保数据库端口（3306）和 Redis 端口（6379）不对公网暴露
+- [ ] 确保数据库端口（3306）不对公网暴露
 - [ ] 配置 HTTPS（支付必须）
 - [ ] 关闭 Swagger UI（生产环境 `springdoc.swagger-ui.enabled=false`）
 - [ ] 检查 CORS 配置仅允许正式域名

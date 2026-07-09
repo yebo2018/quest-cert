@@ -28,6 +28,9 @@ frontend/.vite/
 # ===== AI Tools =====
 .claude/
 .codex/
+
+# ===== Runtime data (数据库备份等运行时产出，不进版本库) =====
+backend/data/
 .cursor/
 
 # ===== Environment =====

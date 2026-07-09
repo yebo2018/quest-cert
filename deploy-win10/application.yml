@@ -1,7 +1,7 @@
 server:
   port: 8080
-  servlet:
-    context-path: /api
+  # 一体化部署：后端同时提供前端页面(/)与 API(/api)。
+  # 不设 context-path，API 前缀由 ApiPrefixConfig 统一加 /api，静态资源走根路径。
 
 spring:
   autoconfigure:

@@ -1,10 +1,5 @@
-# 本地开发配置（无需 Redis）
+# 本地单机开发配置（无需 Redis，仅依赖 MySQL）
 spring:
-  autoconfigure:
-    exclude:
-      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
-      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
-
   datasource:
     url: jdbc:mysql://localhost:3306/quest_cert?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: root

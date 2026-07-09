@@ -34,8 +34,13 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/login", "/auth/admin-login", "/auth/register", "/health", "/payment/notify/**", "/mini/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
-                        .anyRequest().authenticated()
+                        // API 白名单（REST 接口经 addPathPrefix 统一加了 /api 前缀）
+                        .requestMatchers("/api/auth/login", "/api/auth/admin-login", "/api/auth/register", "/api/auth/captcha", "/api/auth/captcha/required", "/api/health", "/api/payment/notify/**", "/api/mini/**", "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
+                        // 其余 API 需认证
+                        .requestMatchers("/api/**").authenticated()
+                        // 非 /api 的一切（前端页面、SPA history 路由、静态资源）放行，
+                        // 由前端 router + JWT 在 API 层把关，页面本身公开
+                        .anyRequest().permitAll()
                 )
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) -> {
@@ -58,7 +63,8 @@ public class SecurityConfig {
 
     @Bean
     public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+        // strength=12：显式提高哈希计算成本，增大离线爆破难度（默认 10）
+        return new BCryptPasswordEncoder(12);
     }
 
     @Bean

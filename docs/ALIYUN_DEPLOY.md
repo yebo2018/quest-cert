@@ -35,7 +35,7 @@
 | 80/80 | 0.0.0.0/0 | HTTP |
 | 443/443 | 0.0.0.0/0 | HTTPS |
 
-> ⚠️ 不要开放 3306（MySQL）和 6379（Redis）到公网！
+> ⚠️ 不要开放 3306（MySQL）到公网！
 
 ---
 
@@ -87,25 +87,9 @@ mysql -u root -p'QuestCert@2026' -e "CREATE DATABASE quest_cert DEFAULT CHARSET 
 mysql -u root -p'QuestCert@2026' -e "SHOW DATABASES;"
 ```
 
-### 3.4 安装 Redis
-```bash
-apt install redis-server -y
 
-# 设置密码
-sed -i 's/# requirepass foobared/requirepass QuestCertRedis2026/' /etc/redis/redis.conf
 
-# 只允许本机访问
-sed -i 's/^bind .*/bind 127.0.0.1/' /etc/redis/redis.conf
-
-systemctl restart redis
-systemctl enable redis
-
-# 验证
-redis-cli -a QuestCertRedis2026 ping
-# 返回 PONG
-```
-
-### 3.5 安装 Nginx
+### 3.4 安装 Nginx
 ```bash
 apt install nginx -y
 systemctl start nginx
@@ -114,7 +98,7 @@ systemctl enable nginx
 # 验证：浏览器访问 http://你的服务器IP 看到 Nginx 欢迎页
 ```
 
-### 3.6 安装 Node.js（构建前端用）
+### 3.5 安装 Node.js（构建前端用）
 ```bash
 curl -fsSL https://deb.nodesource.com/setup_18.x | bash -
 apt install nodejs -y
@@ -122,13 +106,13 @@ npm config set registry https://registry.npmmirror.com
 node -v && npm -v
 ```
 
-### 3.7 安装 Maven
+### 3.6 安装 Maven
 ```bash
 apt install maven -y
 mvn -version
 ```
 
-### 3.8 安装 Git
+### 3.7 安装 Git
 ```bash
 apt install git -y
 ```
@@ -155,9 +139,6 @@ nano .env
 ```bash
 # 数据库密码（和上面安装时设置的一致）
 MYSQL_PASSWORD=QuestCert@2026
-
-# Redis 密码
-REDIS_PASSWORD=QuestCertRedis2026
 
 # JWT 密钥（改成你自己的随机字符串，至少32位）
 JWT_SECRET=MyQuestCertProductionJwtSecret2026RandomKey!!
@@ -244,8 +225,8 @@ nginx -t && systemctl restart nginx
 cat > /etc/systemd/system/quest-cert.service << 'SERVICE'
 [Unit]
 Description=Quest-Cert Backend
-After=mysql.service redis.service
-Wants=mysql.service redis.service
+After=mysql.service
+Wants=mysql.service
 
 [Service]
 User=root
@@ -253,7 +234,6 @@ WorkingDirectory=/opt/quest-cert/backend
 ExecStart=/usr/bin/java -jar -Xms512m -Xmx1024m \
     -Dspring.profiles.active=prod \
     -Dspring.datasource.password=QuestCert@2026 \
-    -Dspring.data.redis.password=QuestCertRedis2026 \
     -Djwt.secret=MyQuestCertProductionJwtSecret2026RandomKey!! \
     /opt/quest-cert/backend/target/quest-cert-0.1.0-SNAPSHOT.jar
 Restart=always
@@ -369,7 +349,6 @@ ufw allow 22     # SSH
 ufw allow 80     # HTTP
 ufw allow 443    # HTTPS
 ufw deny 3306    # 禁止外部访问 MySQL
-ufw deny 6379    # 禁止外部访问 Redis
 ufw status
 ```
 

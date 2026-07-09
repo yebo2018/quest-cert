@@ -87,9 +87,8 @@ public class AuthService {
      * 管理员独立登录入口（需要密钥验证）
      */
     public LoginVO adminLogin(AdminLoginDTO dto) {
-        // 验证管理员密钥
-        int valid = adminSecretMapper.verifySecretKey(dto.getSecretKey());
-        if (valid == 0) {
+        // 验证管理员密钥（BCrypt 哈希比对，密钥在库中以哈希存储，不再明文）
+        if (!verifyAdminSecret(dto.getSecretKey())) {
             log.warn("管理员登录密钥验证失败: username={}", dto.getUsername());
             throw new BusinessException(ResultCode.FORBIDDEN, "密钥验证失败");
         }
@@ -191,6 +190,28 @@ public class AuthService {
     }
 
     // === 安全工具方法 ===
+
+    /**
+     * BCrypt 哈希比对管理员密钥。密钥在库中以 BCrypt 哈希存储（见迁移 V23），
+     * 兼容历史明文兜底。
+     */
+    private boolean verifyAdminSecret(String rawSecret) {
+        if (rawSecret == null || rawSecret.isBlank()) {
+            return false;
+        }
+        List<String> hashes = adminSecretMapper.selectActiveSecretHashes();
+        for (String stored : hashes) {
+            if (stored == null) continue;
+            if (stored.startsWith("$2a$") || stored.startsWith("$2b$") || stored.startsWith("$2y$")) {
+                if (passwordEncoder.matches(rawSecret, stored)) {
+                    return true;
+                }
+            } else if (stored.equals(rawSecret)) {
+                return true; // 历史明文兜底（V23 后不应出现）
+            }
+        }
+        return false;
+    }
 
     private void checkAccountLock(SysUser user) {
         if (user.getLockUntil() != null && user.getLockUntil().isAfter(LocalDateTime.now())) {

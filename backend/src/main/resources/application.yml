@@ -1,7 +1,7 @@
 server:
   port: ${SERVER_PORT:8080}
-  servlet:
-    context-path: /api
+# API 统一前缀 /api 由 ApiPrefixConfig 通过 path-match 添加，静态资源走根路径 /，
+# 使单个 jar 可同时对外提供前端页面与后端接口（一体化部署）。
 
 spring:
   profiles:
@@ -12,13 +12,6 @@ spring:
     url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:quest_cert}?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
     username: ${MYSQL_USERNAME:root}
     password: ${MYSQL_PASSWORD:root123456}
-
-  data:
-    redis:
-      host: ${REDIS_HOST:localhost}
-      port: ${REDIS_PORT:6379}
-      password: ${REDIS_PASSWORD:}
-      timeout: 5000ms
 
   flyway:
     enabled: true
@@ -84,3 +77,16 @@ springdoc:
     path: /swagger-ui.html
   api-docs:
     path: /v3/api-docs
+
+# 数据库备份
+backup:
+  # 备份文件存储目录
+  dir: ${BACKUP_DIR:./data/backup}
+  # 自动备份 cron 表达式（默认每天凌晨 3 点）
+  cron: ${BACKUP_CRON:0 0 3 * * ?}
+  # 保留最近 N 个备份，超出自动清理最旧的
+  keep: ${BACKUP_KEEP:7}
+  # mysqldump 可执行路径（PATH 中可直接写 mysqldump）
+  mysqldump-path: ${MYSQLDUMP_PATH:mysqldump}
+  # 是否启用自动备份
+  enabled: ${BACKUP_ENABLED:true}

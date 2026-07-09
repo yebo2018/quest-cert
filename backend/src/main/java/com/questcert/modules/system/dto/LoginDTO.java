@@ -10,4 +10,10 @@ public class LoginDTO {
 
     @NotBlank(message = "密码不能为空")
     private String password;
+
+    /** 验证码 ID（仅当 IP 触发验证码要求时需要） */
+    private String captchaId;
+
+    /** 验证码答案 */
+    private String captchaCode;
 }

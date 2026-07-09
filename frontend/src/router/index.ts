@@ -33,6 +33,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '用户管理', roles: ['SUPER_ADMIN'] },
       },
       {
+        path: 'admin/backup',
+        name: 'DataBackup',
+        component: () => import('@/views/admin/DataBackup.vue'),
+        meta: { title: '数据备份', roles: ['SUPER_ADMIN'] },
+      },
+      {
         path: 'question/bank',
         name: 'QuestionBank',
         component: () => import('@/views/question/QuestionBank.vue'),

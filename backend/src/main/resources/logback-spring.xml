@@ -43,4 +43,12 @@
         </root>
     </springProfile>
 
+    <!-- 其它 profile（如 local）或未指定 profile：默认控制台 INFO，避免日志无 appender 被吞 -->
+    <springProfile name="!dev &amp; !prod">
+        <logger name="com.questcert" level="INFO"/>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
 </configuration>

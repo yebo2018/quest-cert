@@ -1,5 +1,6 @@
 package com.questcert.modules.system.dto;
 
+import com.questcert.common.validation.StrongPassword;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -11,7 +12,7 @@ public class RegisterDTO {
     private String username;
 
     @NotBlank(message = "密码不能为空")
-    @Size(min = 6, max = 50, message = "密码长度为6-50个字符")
+    @StrongPassword
     private String password;
 
     private String nickname;
