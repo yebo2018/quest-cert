@@ -1,0 +1,19 @@
+deploy-win10/sql/V23__security_audit_and_backup.sql
+  s_9e55009448b162::t_c5045b3794ad27 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "184b3c725e4652806a48196040eead380e1c6ea0",
+  "prompts": {},
+  "sessions": {
+    "s_9e55009448b162": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7f12b2b9-d280-4bac-97ed-4e40c6c7a8ba",
+        "model": "unknown"
+      },
+      "human_author": "yexiaobo <yexiaobo1@jd.com>"
+    }
+  }
+}
