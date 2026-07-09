@@ -1,0 +1,19 @@
+backend/src/main/java/com/questcert/modules/system/mapper/SysAdminSecretMapper.java
+  s_5501e284b8ee23::t_ae9f9c8d035ccb 6-7,11-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "eb7c837a0b001cf406de811ffc4e8658a300f4f7",
+  "prompts": {},
+  "sessions": {
+    "s_5501e284b8ee23": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019f4250-de4d-7323-8f3b-c57f0e4a6cd1",
+        "model": "GPT-5.5-joybuilder"
+      },
+      "human_author": "yexiaobo <yexiaobo1@jd.com>"
+    }
+  }
+}
