@@ -29,18 +29,21 @@ public class PayConfigController {
 
     /** 读取微信配置（脱敏） */
     @GetMapping("/wechat")
+    @RequireRole({"SUPER_ADMIN"})
     public Result<PayConfig> getWechat() {
         return Result.success(payConfigService.getMasked(PayConfigService.WECHAT));
     }
 
     /** 读取支付宝配置（脱敏） */
     @GetMapping("/alipay")
+    @RequireRole({"SUPER_ADMIN"})
     public Result<PayConfig> getAlipay() {
         return Result.success(payConfigService.getMasked(PayConfigService.ALIPAY));
     }
 
     /** 保存微信配置并重载 */
     @PutMapping("/wechat")
+    @RequireRole({"SUPER_ADMIN"})
     @OperationLog("配置微信支付")
     public Result<Void> saveWechat(@RequestBody PayConfig cfg) {
         payConfigService.save(PayConfigService.WECHAT, cfg, SecurityUtils.getCurrentUsername());
@@ -50,6 +53,7 @@ public class PayConfigController {
 
     /** 保存支付宝配置并重载 */
     @PutMapping("/alipay")
+    @RequireRole({"SUPER_ADMIN"})
     @OperationLog("配置支付宝支付")
     public Result<Void> saveAlipay(@RequestBody PayConfig cfg) {
         payConfigService.save(PayConfigService.ALIPAY, cfg, SecurityUtils.getCurrentUsername());
@@ -59,6 +63,7 @@ public class PayConfigController {
 
     /** 查询两个渠道当前生效状态（是否已成功初始化 SDK） */
     @GetMapping("/status")
+    @RequireRole({"SUPER_ADMIN"})
     public Result<StatusVO> status() {
         StatusVO vo = new StatusVO();
         vo.setWechatEnabled(wechatPayService.isEnabled());

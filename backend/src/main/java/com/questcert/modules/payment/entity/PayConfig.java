@@ -41,4 +41,32 @@ public class PayConfig implements Serializable {
     private String updateBy;
     private LocalDateTime updateTime;
     private LocalDateTime createTime;
+
+    /**
+     * 返回一个仅用于「操作日志/审计」序列化的副本：所有密钥类字段替换为占位符，
+     * 避免明文私钥/APIv3Key 落入 sys_operation_log。展示字段（AppId/商户号等）保留。
+     */
+    public PayConfig maskedForLog() {
+        PayConfig c = new PayConfig();
+        c.id = this.id;
+        c.channel = this.channel;
+        c.enabled = this.enabled;
+        c.wxAppId = this.wxAppId;
+        c.wxMchId = this.wxMchId;
+        c.wxSerialNumber = this.wxSerialNumber;
+        c.wxApiV3Key = mask(this.wxApiV3Key);
+        c.wxPrivateKey = mask(this.wxPrivateKey);
+        c.aliAppId = this.aliAppId;
+        c.aliGateway = this.aliGateway;
+        c.aliPrivateKey = mask(this.aliPrivateKey);
+        c.aliPublicKey = mask(this.aliPublicKey);
+        c.notifyUrl = this.notifyUrl;
+        c.returnUrl = this.returnUrl;
+        c.updateBy = this.updateBy;
+        return c;
+    }
+
+    private static String mask(String s) {
+        return (s == null || s.isBlank()) ? s : "********";
+    }
 }

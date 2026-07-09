@@ -41,9 +41,19 @@ public class OperationLogAspect {
                 HttpServletRequest request = attrs.getRequest();
                 logEntity.setIp(getClientIp(request));
             }
-            // 参数（限制长度）
+            // 参数（限制长度）；对含密钥的参数脱敏，避免明文落库
             try {
-                String params = objectMapper.writeValueAsString(joinPoint.getArgs());
+                Object[] args = joinPoint.getArgs();
+                Object[] safeArgs = new Object[args.length];
+                for (int i = 0; i < args.length; i++) {
+                    Object a = args[i];
+                    if (a instanceof com.questcert.modules.payment.entity.PayConfig pc) {
+                        safeArgs[i] = pc.maskedForLog();
+                    } else {
+                        safeArgs[i] = a;
+                    }
+                }
+                String params = objectMapper.writeValueAsString(safeArgs);
                 logEntity.setParams(params.length() > 2000 ? params.substring(0, 2000) : params);
             } catch (Exception ignored) {}
 

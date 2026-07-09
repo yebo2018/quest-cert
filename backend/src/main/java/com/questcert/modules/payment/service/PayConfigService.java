@@ -6,12 +6,17 @@ import com.questcert.modules.payment.mapper.PayConfigMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 支付渠道配置的读写中心。
  * - 配置存 DB（sys_pay_config），超管在后台维护。
  * - WechatPayService / AlipayService 通过本服务读取配置，并在超管保存后触发重载。
  * - 对外读取时敏感字段脱敏（密钥/私钥只返回是否已配置的掩码）。
+ *
+ * TODO(安全增强): 当前密钥/私钥在 sys_pay_config 中明文存储（与原 application.yml 明文一致，
+ *   风险边界：内网部署 + 仅超管可读接口 + 操作日志已脱敏）。后续可引入列级 AES 加密
+ *   （加密密钥来源建议走环境变量/KMS，避免与密文同库），读时解密、写时加密，接口层不受影响。
  */
 @Slf4j
 @Service
@@ -48,6 +53,7 @@ public class PayConfigService {
      * 超管保存配置。对于值为 MASK 或空的敏感字段，保留数据库原值（避免脱敏回显把密钥清空）。
      * 保存后调用方负责触发对应支付服务 reload。
      */
+    @Transactional(rollbackFor = Exception.class)
     public void save(String channel, PayConfig incoming, String operator) {
         PayConfig existing = getRaw(channel);
         // 敏感字段：前端回传 MASK 表示"未改动"，保留原值
