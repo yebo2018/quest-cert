@@ -56,11 +56,12 @@ public class PayConfigService {
     @Transactional(rollbackFor = Exception.class)
     public void save(String channel, PayConfig incoming, String operator) {
         PayConfig existing = getRaw(channel);
+        incoming.setChannel(channel);
         // 敏感字段：前端回传 MASK 表示"未改动"，保留原值
         mergeSensitive(incoming, existing);
 
-        incoming.setChannel(channel);
         incoming.setUpdateBy(operator);
+        incoming.setUpdateTime(java.time.LocalDateTime.now()); // 显式刷新审计时间戳（不依赖 MetaObjectHandler 自动填充）
         if (existing.getId() != null) {
             incoming.setId(existing.getId());
             mapper.updateById(incoming);
@@ -71,11 +72,11 @@ public class PayConfigService {
     }
 
     private void mergeSensitive(PayConfig incoming, PayConfig existing) {
-        if (WECHAT.equals(incoming.getChannel()) || WECHAT.equals(existing.getChannel())) {
+        if (WECHAT.equals(incoming.getChannel())) {
             if (isMaskOrBlank(incoming.getWxApiV3Key()))   incoming.setWxApiV3Key(existing.getWxApiV3Key());
             if (isMaskOrBlank(incoming.getWxPrivateKey())) incoming.setWxPrivateKey(existing.getWxPrivateKey());
         }
-        if (ALIPAY.equals(incoming.getChannel()) || ALIPAY.equals(existing.getChannel())) {
+        if (ALIPAY.equals(incoming.getChannel())) {
             if (isMaskOrBlank(incoming.getAliPrivateKey())) incoming.setAliPrivateKey(existing.getAliPrivateKey());
             if (isMaskOrBlank(incoming.getAliPublicKey()))  incoming.setAliPublicKey(existing.getAliPublicKey());
         }

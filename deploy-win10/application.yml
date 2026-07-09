@@ -56,11 +56,9 @@ jwt:
   secret: CHANGE_ME_IN_PRODUCTION_QuestCertDevOnlyDefaultSecretMustBeReplacedByEnvVar!!
   expiration: 86400000
 
-payment:
-  wechat:
-    enabled: false
-  alipay:
-    enabled: false
+# 支付渠道配置（微信/支付宝）已改为数据库存储（sys_pay_config 表），
+# 由超级管理员登录后台「支付配置」页在线维护，保存即热加载生效，无需改本文件或重启。
+# 初始为未启用状态；密钥类字段在后台读取时脱敏显示。
 
 wechat:
   mini:
