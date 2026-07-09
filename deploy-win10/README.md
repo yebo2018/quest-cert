@@ -217,4 +217,4 @@ DELETE FROM sys_login_log WHERE ip = '<你的IP>';
 - 备份目录 `data\backup` 建议定期同步到外部存储（NAS / OSS）
 - 想删备份可到管理端 UI 或直接删磁盘 + 清 `sys_backup_record` 记录
 
-生产/云上部署详见项目 `docs/` 目录（ALIYUN_DEPLOY / DOCKER_DEPLOY / LOCAL_DEPLOY）。
+生产/云上部署详见项目 `docs/` 目录（ALIYUN_DEPLOY / LOCAL_DEPLOY / WIN10_DEPLOY）。
