@@ -1,0 +1,92 @@
+package com.questcert.modules.payment.service;
+
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.questcert.modules.payment.entity.PayConfig;
+import com.questcert.modules.payment.mapper.PayConfigMapper;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+/**
+ * 支付渠道配置的读写中心。
+ * - 配置存 DB（sys_pay_config），超管在后台维护。
+ * - WechatPayService / AlipayService 通过本服务读取配置，并在超管保存后触发重载。
+ * - 对外读取时敏感字段脱敏（密钥/私钥只返回是否已配置的掩码）。
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+public class PayConfigService {
+
+    public static final String WECHAT = "WECHAT";
+    public static final String ALIPAY = "ALIPAY";
+    /** 脱敏占位：前端看到这个值表示"已配置、未改动"，保存时原样传回则保留原值 */
+    public static final String MASK = "********";
+
+    private final PayConfigMapper mapper;
+
+    /** 读取某渠道的原始配置（含明文密钥），仅供支付服务内部初始化使用 */
+    public PayConfig getRaw(String channel) {
+        PayConfig cfg = mapper.selectOne(new LambdaQueryWrapper<PayConfig>()
+                .eq(PayConfig::getChannel, channel));
+        if (cfg == null) {
+            cfg = new PayConfig();
+            cfg.setChannel(channel);
+            cfg.setEnabled(false);
+        }
+        return cfg;
+    }
+
+    /** 读取脱敏后的配置（供后台展示） */
+    public PayConfig getMasked(String channel) {
+        PayConfig cfg = getRaw(channel);
+        maskInPlace(cfg);
+        return cfg;
+    }
+
+    /**
+     * 超管保存配置。对于值为 MASK 或空的敏感字段，保留数据库原值（避免脱敏回显把密钥清空）。
+     * 保存后调用方负责触发对应支付服务 reload。
+     */
+    public void save(String channel, PayConfig incoming, String operator) {
+        PayConfig existing = getRaw(channel);
+        // 敏感字段：前端回传 MASK 表示"未改动"，保留原值
+        mergeSensitive(incoming, existing);
+
+        incoming.setChannel(channel);
+        incoming.setUpdateBy(operator);
+        if (existing.getId() != null) {
+            incoming.setId(existing.getId());
+            mapper.updateById(incoming);
+        } else {
+            mapper.insert(incoming);
+        }
+        log.info("支付配置已更新: channel={}, enabled={}, by={}", channel, incoming.getEnabled(), operator);
+    }
+
+    private void mergeSensitive(PayConfig incoming, PayConfig existing) {
+        if (WECHAT.equals(incoming.getChannel()) || WECHAT.equals(existing.getChannel())) {
+            if (isMaskOrBlank(incoming.getWxApiV3Key()))   incoming.setWxApiV3Key(existing.getWxApiV3Key());
+            if (isMaskOrBlank(incoming.getWxPrivateKey())) incoming.setWxPrivateKey(existing.getWxPrivateKey());
+        }
+        if (ALIPAY.equals(incoming.getChannel()) || ALIPAY.equals(existing.getChannel())) {
+            if (isMaskOrBlank(incoming.getAliPrivateKey())) incoming.setAliPrivateKey(existing.getAliPrivateKey());
+            if (isMaskOrBlank(incoming.getAliPublicKey()))  incoming.setAliPublicKey(existing.getAliPublicKey());
+        }
+    }
+
+    private void maskInPlace(PayConfig cfg) {
+        if (hasText(cfg.getWxApiV3Key()))   cfg.setWxApiV3Key(MASK);
+        if (hasText(cfg.getWxPrivateKey())) cfg.setWxPrivateKey(MASK);
+        if (hasText(cfg.getAliPrivateKey())) cfg.setAliPrivateKey(MASK);
+        if (hasText(cfg.getAliPublicKey()))  cfg.setAliPublicKey(MASK);
+    }
+
+    private boolean isMaskOrBlank(String s) {
+        return s == null || s.isBlank() || MASK.equals(s);
+    }
+
+    private boolean hasText(String s) {
+        return s != null && !s.isBlank();
+    }
+}

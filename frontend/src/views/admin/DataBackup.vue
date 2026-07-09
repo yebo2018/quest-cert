@@ -36,7 +36,7 @@
         </el-table-column>
         <el-table-column prop="createTime" label="备份时间" width="180" />
         <el-table-column label="操作" fixed="right" width="180">
-          <template #default="{ row }">
+          <template #default="{ row }: any">
             <el-button size="small" type="primary" :disabled="row.status !== 1" @click="handleDownload(row)">下载</el-button>
             <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
           </template>

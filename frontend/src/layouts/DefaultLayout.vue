@@ -80,6 +80,10 @@
           <el-icon><FolderOpened /></el-icon>
           <span>数据备份</span>
         </el-menu-item>
+        <el-menu-item v-if="userStore.hasRole('SUPER_ADMIN')" index="/admin/pay-config">
+          <el-icon><Money /></el-icon>
+          <span>支付配置</span>
+        </el-menu-item>
       </el-menu>
     </el-aside>
 

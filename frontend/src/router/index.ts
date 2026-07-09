@@ -39,6 +39,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '数据备份', roles: ['SUPER_ADMIN'] },
       },
       {
+        path: 'admin/pay-config',
+        name: 'PayConfig',
+        component: () => import('@/views/admin/PayConfig.vue'),
+        meta: { title: '支付配置', roles: ['SUPER_ADMIN'] },
+      },
+      {
         path: 'question/bank',
         name: 'QuestionBank',
         component: () => import('@/views/question/QuestionBank.vue'),

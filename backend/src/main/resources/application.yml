@@ -59,26 +59,8 @@ jwt:
   secret: ${JWT_SECRET:CHANGE_ME_IN_PRODUCTION_QuestCertDevOnlyDefaultSecretMustBeReplacedByEnvVar!!}
   expiration: 86400000  # 24 hours in milliseconds
 
-# 支付配置
-payment:
-  # 微信支付
-  wechat:
-    enabled: ${WECHAT_PAY_ENABLED:false}
-    app-id: ${WECHAT_APP_ID:}
-    mch-id: ${WECHAT_MCH_ID:}
-    api-v3-key: ${WECHAT_API_V3_KEY:}
-    private-key-path: ${WECHAT_PRIVATE_KEY_PATH:}
-    serial-number: ${WECHAT_SERIAL_NUMBER:}
-    notify-url: ${WECHAT_NOTIFY_URL:http://localhost:8080/api/payment/notify/wechat}
-  # 支付宝
-  alipay:
-    enabled: ${ALIPAY_ENABLED:false}
-    app-id: ${ALIPAY_APP_ID:}
-    private-key: ${ALIPAY_PRIVATE_KEY:}
-    alipay-public-key: ${ALIPAY_PUBLIC_KEY:}
-    notify-url: ${ALIPAY_NOTIFY_URL:http://localhost:8080/api/payment/notify/alipay}
-    return-url: ${ALIPAY_RETURN_URL:http://localhost:5173/payment/result}
-    gateway: ${ALIPAY_GATEWAY:https://openapi.alipay.com/gateway.do}
+# 支付渠道配置已改为存数据库(sys_pay_config)，由超级管理员在后台「支付配置」页维护，
+# 保存后 WechatPayService/AlipayService 运行时重载，无需重启，也无需在此配置。
 
 # 微信小程序配置
 wechat:

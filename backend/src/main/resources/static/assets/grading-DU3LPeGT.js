@@ -1,1 +1,0 @@
-import{a6 as r}from"./index-xTHqAWuP.js";function s(e){return r.get("/exam/grading/records",{params:{examId:e}})}function a(e,t){return r.post(`/exam/grading/records/${e}/grade`,t)}function o(e){return r.get(`/exam/statistics/${e}`)}function g(){return r.get("/exam/my/records")}function i(){return r.get("/exam/my/wrong-questions")}export{a,o as b,g as c,i as d,s as g};
